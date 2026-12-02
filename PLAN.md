@@ -1,0 +1,26 @@
+# LC250 Tuner Project
+
+Vehicle: 2026 Toyota Land Cruiser LC250 (US), 2.4L turbo i-FORCE MAX hybrid (T24A-FTS)
+Started: 2026-12-02
+
+## Phases
+1. **Data logger / dashboard** (in progress)
+   - Live data: boost/MAP, intake air temp, coolant temp, RPM, load, throttle,
+     ignition timing, short- and long-term fuel trims, hybrid battery state of charge, trouble codes
+   - CSV logging so runs can be compared before and after changes
+2. **Piggyback (boost sensor signal)**: later, once phase 1 gives baseline data
+   - Emissions equipment and monitoring stay untouched
+- Throttle/pedal controller: dropped (user does not want it)
+
+## Hardware (proposed)
+- OBD adapter: OBDLink CX (Bluetooth Low Energy, ~$80). It works with custom apps
+  on both iPhone and Android, and reads Toyota enhanced (Mode 22) data.
+- Standard OBD (Mode 01) gives the basics. Toyota-specific values such as boost
+  and hybrid battery need Mode 22 IDs, which must be found or confirmed on the truck.
+
+## Open items (one at a time)
+- [x] Display device: computer or Android phone -> Chrome web app (Web Bluetooth), built in app/
+- [ ] Host the app over https so the Android phone can open it (e.g. GitHub Pages)
+- [ ] Units: switch to °F / mph?
+- [ ] Adapter purchased?
+- [ ] Confirm which Toyota Mode 22 IDs respond on this truck (needs a live session)

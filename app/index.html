@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111418">
+  <title>LC250 Logger</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>LC250 Logger</h1>
+    <div id="status" class="status off">Not connected</div>
+  </header>
+
+  <nav class="controls">
+    <button id="btnConnect">Connect adapter</button>
+    <button id="btnDemo" class="secondary">Demo mode</button>
+    <button id="btnDisconnect" class="secondary" hidden>Disconnect</button>
+    <button id="btnLog" disabled>Start logging</button>
+    <button id="btnDownload" class="secondary" disabled>Download CSV</button>
+    <button id="btnCodes" class="secondary" disabled>Read codes</button>
+  </nav>
+
+  <p id="notice" class="notice" hidden></p>
+
+  <section id="codes" class="codes" hidden></section>
+
+  <main id="tiles" class="tiles"></main>
+
+  <footer>
+    <span id="rate">–</span>
+    <details>
+      <summary>Adapter log</summary>
+      <pre id="log"></pre>
+    </details>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
