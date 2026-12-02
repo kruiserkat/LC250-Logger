@@ -24,5 +24,5 @@ Started: 2026-12-02
 - [x] Hosted on GitHub Pages: https://kruiserkat.github.io/lc250-logger/ (works on phone, 2026-12-02)
 - [x] Units: °F and mph by default, toggle button to switch to metric
 - [ ] Adapter purchased? (OBDLink CX, BLE model; not MX+/LX)
-- [ ] Bench parts ordered (docs/bench-parts.md). User has a multimeter, no soldering experience -> solderless build
+- [ ] Bench parts ordered (docs/bench-parts.md). User is an experienced electrician with a multimeter and soldering experience
 - [ ] Confirm which Toyota Mode 22 IDs respond on this truck (needs a live session)
