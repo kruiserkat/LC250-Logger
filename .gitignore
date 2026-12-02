@@ -1,2 +1,4 @@
 node_modules/
 *.csv
+firmware/test/vectors.txt
+firmware/test/logic_test

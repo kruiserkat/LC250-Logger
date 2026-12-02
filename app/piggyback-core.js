@@ -37,13 +37,14 @@ export function newState() {
 /**
  * One control step.
  * vIn: real sensor voltage. baroKpa: barometric pressure.
- * live: { iatF, coolantF, timingDropDeg, sensorOk } from the logger/firmware.
+ * live: { iatF, coolantF, timingDropDeg, sensorOk, dataFresh? } from the logger/firmware.
  * Returns the voltage to send to the ECU and why.
  */
 export function step(vIn, baroKpa, live, dt, state, cfg = DEFAULTS) {
   // 1. Safety checks. Any fault drops authority to zero immediately.
   let fault = null;
   if (!live.sensorOk || vIn < 0.2 || vIn > 4.8) fault = 'sensor reading out of range';
+  else if (live.dataFresh === false) fault = 'live engine data stale';
   else if (live.iatF > cfg.iatMaxF) fault = 'intake air too hot';
   else if (live.coolantF > cfg.coolantMaxF) fault = 'coolant too hot';
   else if (live.timingDropDeg >= cfg.timingDropDeg) fault = 'timing pulled (possible knock)';
