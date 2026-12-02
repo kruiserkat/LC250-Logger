@@ -8,7 +8,8 @@ Started: 2026-12-02
    - Live data: boost/MAP, intake air temp, coolant temp, RPM, load, throttle,
      ignition timing, short- and long-term fuel trims, hybrid battery state of charge, trouble codes
    - CSV logging so runs can be compared before and after changes
-2. **Piggyback (boost sensor signal)**: later, once phase 1 gives baseline data
+2. **Piggyback (boost sensor signal)**: later, once phase 1 gives baseline data. Research: docs/piggyback-research.md
+   (commercial options exist: JB4, COBB Accessport; build-vs-buy decision pending)
    - Emissions equipment and monitoring stay untouched
 - Throttle/pedal controller: dropped (user does not want it)
 

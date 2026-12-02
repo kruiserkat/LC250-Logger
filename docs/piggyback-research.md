@@ -1,0 +1,39 @@
+# Phase 2 research: boost piggyback (2026-12-02)
+
+## Correction to the original plan
+The plan assumed the engine computer (ECU) could not be reflashed. That is wrong:
+COBB sells an Accessport for the 2024–2026 Land Cruiser hybrid (engine and transmission
+tuning, about $770–785), and EcuTek/COBB custom tunes exist for the T24A-FTS.
+
+## What already exists for the LC250 (2.4L T24A-FTS i-FORCE MAX)
+| Product | Type | Notes |
+|---|---|---|
+| Burger Tuning JB4 | Piggyback, plugs into sensor harness + CAN | Adjusts boost/timing/fuel; maps incl. E85; removable; vendor claims up to ~60 whp |
+| COBB Accessport | ECU + transmission reflash | Off-the-shelf and custom maps; also logs data |
+| STILLEN TruControl | Inline module (Tacoma listed) | Claims +35 hp / +58 lb-ft; check for LC250 fit |
+| ChipWerke | Piggyback | Lists i-FORCE MAX platforms; LC250 fit unconfirmed |
+
+Performance figures are vendor claims, not verified.
+
+## Boost sensor (unconfirmed for LC250)
+- Toyota part 89421-78030 "turbocharger boost sensor", listed for 2.4L Tacoma/4Runner/Land Cruiser, at the intercooler.
+- The JB4 Tacoma guide mentions two pressure-sensor connections (near the oil dipstick and near the top of the radiator).
+- Needs confirming against the LC250 repair manual or by inspection.
+
+## Risks of a home-built piggyback
+- The engine computer cross-checks pressure, airflow and throttle; a faked sensor signal can set codes or limp mode.
+- No knock or timing safeguards unless we build them; commercial units already monitor these over CAN.
+- Hybrid system: extra engine torque goes through the hybrid transmission/motor; limits are unknown.
+- Warranty: Toyota can deny powertrain claims if a modification caused damage.
+- Legal: none of these products has a California (CARB) approval number found so far; under federal law,
+  changing engine calibration without one is technically not road-legal anywhere in the US.
+
+## Sources
+- https://x-ph.com/burger-tuning-jb4-for-2024-toyota-land-cruiser-2-4l-turbo/
+- https://www.nforcd.com/products/jb4-for-toyota-land-cruiser-2-4l-turbo
+- https://www.cobbtuning.com/products/accessport-for-toyota-land-cruiser-2024-2026-hybrid
+- https://www.counterspacegarage.com/csg-ecutek-custom-tuning-for-toyota-tacoma-4runner-land-cruiser-prado-t24a-fts
+- https://stillen.com/products/2024-toyota-tacoma-trucontrol-by-stillen-inline-power-module-tc201003
+- https://toyotaparts.lakelandtoyota.com/oem-parts/toyota-turbocharger-boost-sensor-8942178030
+- https://www.jb4tuned.com/instructions/Toyota_Tacoma_JB4_Guide.pdf (could not be opened from this session)
+- https://www.landcruiserforum.com/threads/ott-tune-now-available-for-the-lc250.6559/page-2
