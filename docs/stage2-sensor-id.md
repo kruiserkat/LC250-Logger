@@ -10,6 +10,8 @@ The 2.4 turbo has (at least) two 3-wire pressure sensors. Both are worth identif
 - **Intake manifold pressure (MAP) sensor**: *after* the throttle. Reads vacuum at idle.
 - The JB4 Tacoma guide mentions pressure-sensor connections near the oil dipstick and near the top
   of the radiator; use those spots as a starting point. Engine cover off.
+This truck has Banks turbo tubes, so the boost sensor may be mounted on a Banks tube or
+relocated from the factory spot; check the Banks install instructions too.
 Note each sensor's location, connector shape and wire colors (photos).
 
 ## 2. Find the pins (back-probe only, don't pierce)

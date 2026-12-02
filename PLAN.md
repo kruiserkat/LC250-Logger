@@ -3,6 +3,12 @@
 Vehicle: 2026 Toyota Land Cruiser LC250 (US), 2.4L turbo i-FORCE MAX hybrid (T24A-FTS)
 Started: 2026-12-02
 
+## Existing modifications (told 2026-12-02)
+- Banks intake (filter box)
+- Banks turbo tubes (charge piping): the boost sensor may now sit on a Banks tube/port, not the factory location
+- Rear resonator removed; straight dump pipe ahead of the rear axle (downstream of the catalytic converters)
+Baseline logs are of the truck as modified, not stock. Watch long-term fuel trims and intake air temperature.
+
 ## Phases
 1. **Data logger / dashboard** (in progress)
    - Live data: boost/MAP, intake air temp, coolant temp, RPM, load, throttle,
