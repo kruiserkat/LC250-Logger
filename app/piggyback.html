@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Piggyback Simulator</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .sim { display: grid; gap: 12px; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    label { display: block; margin: 8px 0 2px; color: var(--muted); font-size: 13px; }
+    label b { color: var(--text); }
+    input[type=range] { width: 100%; }
+    #chart { width: 100%; height: 220px; display: block; }
+    .legend span { margin-right: 12px; font-size: 13px; }
+    .legend i { display: inline-block; width: 12px; height: 3px; vertical-align: middle; margin-right: 4px; }
+    .read { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+    .read div { background: var(--bg); border-radius: 8px; padding: 6px 8px; }
+    .read small { color: var(--muted); display: block; }
+    .read b { font-size: 20px; font-variant-numeric: tabular-nums; }
+    #msg.bad { color: var(--bad); } #msg.warn { color: var(--warn); } #msg.ok { color: var(--good); }
+    p { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header><h1>Piggyback Simulator</h1><a href="./" style="color:var(--accent)">Logger</a></header>
+  <p>A made-up engine, for learning only: numbers are not the LC250's. Press the throttle and watch what the
+    engine computer (ECU) is told versus what is really happening.</p>
+
+  <div class="sim">
+    <div class="panel">
+      <canvas id="chart"></canvas>
+      <div class="legend">
+        <span><i style="background:#4ea1ff"></i>Real boost</span>
+        <span><i style="background:#f5b942"></i>What the ECU sees</span>
+        <span><i style="background:#8b96a5"></i>ECU target</span>
+      </div>
+      <div id="msg" class="ok" style="margin-top:6px">Normal</div>
+    </div>
+
+    <div class="panel read">
+      <div><small>Real boost</small><b id="rBoost">–</b> psi</div>
+      <div><small>ECU sees</small><b id="rSeen">–</b> psi</div>
+      <div><small>Sensor wire in</small><b id="rVin">–</b> V</div>
+      <div><small>Wire out to ECU</small><b id="rVout">–</b> V</div>
+      <div><small>Hidden from ECU</small><b id="rOff">–</b> psi</div>
+      <div><small>Timing pulled</small><b id="rKnock">–</b>°</div>
+      <div><small>Intake air</small><b id="rIat">–</b>°F</div>
+      <div><small>Piggyback authority</small><b id="rAuth">–</b>%</div>
+    </div>
+
+    <div class="panel">
+      <label>Throttle: <b id="vThrottle"></b></label>
+      <input id="throttle" type="range" min="0" max="100" value="0">
+      <label><input id="pigOn" type="checkbox" checked> Piggyback on</label>
+      <label>Gain (share of boost above 5 psi hidden): <b id="vGain"></b></label>
+      <input id="gain" type="range" min="0" max="0.6" step="0.05" value="0.2">
+      <label>Max hidden boost: <b id="vMax"></b></label>
+      <input id="maxOff" type="range" min="0" max="8" step="0.5" value="2">
+      <label>Knock limit (fuel quality / heat): <b id="vKnock"></b></label>
+      <input id="knock" type="range" min="12" max="26" step="0.5" value="18">
+      <label><input id="safety" type="checkbox" checked> Piggyback safety checks</label>
+      <p><button id="reset" class="secondary">Reset ECU (clear codes)</button></p>
+    </div>
+
+    <div class="panel">
+      <b>Things to try</b>
+      <p>1. Floor it with the piggyback off: real boost settles at the ECU's target.<br>
+         2. Turn it on: the ECU sees less than real, so it raises boost until what it sees matches its target.<br>
+         3. Turn safety checks off and raise "Max hidden boost" past about 3 psi: the ECU notices its sensor disagrees with the airflow and goes into limp mode.<br>
+         4. Lower the knock limit: the ECU pulls timing; with safety on the piggyback backs off, with safety off it keeps pushing.</p>
+    </div>
+  </div>
+
+  <script type="module">
+    import { step, newState, DEFAULTS, kpaToVolts, voltsToKpa, KPA_PER_PSI } from './piggyback-core.js';
+    const $ = (id) => document.getElementById(id);
+    const BARO = 101.3, STOCK_MAX_PSI = 15, DT = 0.05, WINDOW = 20;
+    const pig = newState();
+    let actual = BARO, wg = 0, disagreeT = 0, limp = false, timingDrop = 0, t = 0;
+    const hist = [];
+
+    function sliders() {
+      $('vThrottle').textContent = $('throttle').value + '%';
+      $('vGain').textContent = Math.round($('gain').value * 100) + '%';
+      $('vMax').textContent = $('maxOff').value + ' psi';
+      $('vKnock').textContent = $('knock').value + ' psi';
+    }
+    document.querySelectorAll('input').forEach((i) => (i.oninput = sliders));
+    sliders();
+    $('reset').onclick = () => { limp = false; disagreeT = 0; };
+
+    function tick() {
+      t += DT;
+      const throttle = +$('throttle').value / 100;
+      const targetPsi = limp ? 0 : Math.max(0, (throttle - 0.2) / 0.8) * STOCK_MAX_PSI;
+      const realPsi = (actual - BARO) / KPA_PER_PSI;
+
+      // Knock model: too much boost for the fuel -> ECU pulls timing.
+      timingDrop = realPsi > +$('knock').value ? Math.min(10, timingDrop + 20 * DT) : Math.max(0, timingDrop - 3 * DT);
+      const iatF = 85 + Math.max(0, realPsi) * 2.4;
+
+      // The piggyback sits on the sensor wire.
+      const vIn = kpaToVolts(actual);
+      let vOut = vIn, r = { offsetPsi: 0, authority: 0, fault: null };
+      if ($('pigOn').checked) {
+        const cfg = { ...DEFAULTS, gain: +$('gain').value, maxOffsetPsi: +$('maxOff').value };
+        const live = $('safety').checked
+          ? { iatF, coolantF: 200, timingDropDeg: timingDrop, sensorOk: true }
+          : { iatF: 0, coolantF: 0, timingDropDeg: 0, sensorOk: true };
+        r = step(vIn, BARO, live, DT, pig, cfg);
+        vOut = r.vOut;
+      }
+      const seenPsi = (voltsToKpa(vOut) - BARO) / KPA_PER_PSI;
+
+      // ECU boost control: nudge the wastegate until what it SEES equals its target.
+      wg = Math.max(0, Math.min(1, wg + 0.08 * (targetPsi - seenPsi) * DT));
+      const potentialPsi = wg * 28 * Math.min(1, throttle * 1.5);
+      actual += ((BARO + potentialPsi * KPA_PER_PSI) - actual) * Math.min(1, DT / 0.5);
+
+      // ECU plausibility check: airflow says real pressure; sensor says otherwise.
+      if (Math.abs(realPsi - seenPsi) > 3) disagreeT += DT; else disagreeT = Math.max(0, disagreeT - DT);
+      if (disagreeT > 2) limp = true;
+
+      hist.push({ t, real: realPsi, seen: seenPsi, target: targetPsi });
+      while (hist.length && hist[0].t < t - WINDOW) hist.shift();
+
+      $('rBoost').textContent = realPsi.toFixed(1);
+      $('rSeen').textContent = seenPsi.toFixed(1);
+      $('rVin').textContent = vIn.toFixed(2);
+      $('rVout').textContent = vOut.toFixed(2);
+      $('rOff').textContent = r.offsetPsi.toFixed(1);
+      $('rKnock').textContent = timingDrop.toFixed(1);
+      $('rIat').textContent = Math.round(iatF);
+      $('rAuth').textContent = $('pigOn').checked ? Math.round(r.authority * 100) : '–';
+      const msg = $('msg');
+      if (limp) { msg.className = 'bad'; msg.textContent = 'Check engine light: sensor disagrees with airflow. ECU in limp mode (no boost). Lower max hidden boost and reset.'; }
+      else if (timingDrop > 0.5) { msg.className = 'warn'; msg.textContent = `Knock: ECU pulling ${timingDrop.toFixed(1)}° timing` + (r.fault ? ' (piggyback backed off)' : ''); }
+      else if (r.fault) { msg.className = 'warn'; msg.textContent = 'Piggyback backed off: ' + r.fault; }
+      else { msg.className = 'ok'; msg.textContent = 'Normal'; }
+      draw();
+    }
+
+    function draw() {
+      const c = $('chart'), dpr = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+      if (c.width !== w * dpr) { c.width = w * dpr; c.height = h * dpr; }
+      const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+      const lo = -2, hi = 26, y = (v) => h - ((v - lo) / (hi - lo)) * h, x = (tt) => w - ((t - tt) / WINDOW) * w;
+      g.strokeStyle = '#2a313b'; g.fillStyle = '#8b96a5'; g.font = '11px system-ui';
+      for (let v = 0; v <= 25; v += 5) { g.beginPath(); g.moveTo(0, y(v)); g.lineTo(w, y(v)); g.stroke(); g.fillText(v + ' psi', 4, y(v) - 2); }
+      const line = (k, col, dash) => { g.strokeStyle = col; g.setLineDash(dash || []); g.lineWidth = 2; g.beginPath();
+        hist.forEach((p, i) => (i ? g.lineTo(x(p.t), y(p[k])) : g.moveTo(x(p.t), y(p[k])))); g.stroke(); g.setLineDash([]); };
+      line('target', '#8b96a5', [5, 4]); line('seen', '#f5b942'); line('real', '#4ea1ff');
+    }
+    setInterval(tick, DT * 1000);
+  </script>
+</body>
+</html>

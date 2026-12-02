@@ -9,7 +9,7 @@ Started: 2026-12-02
      ignition timing, short- and long-term fuel trims, hybrid battery state of charge, trouble codes
    - CSV logging so runs can be compared before and after changes
 2. **Piggyback (boost sensor signal)**: later, once phase 1 gives baseline data. Research: docs/piggyback-research.md
-   (commercial options exist: JB4, COBB Accessport; build-vs-buy decision pending)
+   (commercial options exist: JB4, COBB Accessport). Decision: build our own to learn, staged; see docs/piggyback-how-it-works.md. Simulator in app/piggyback.html
    - Emissions equipment and monitoring stay untouched
 - Throttle/pedal controller: dropped (user does not want it)
 
