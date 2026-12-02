@@ -21,6 +21,6 @@ Started: 2026-12-02
 ## Open items (one at a time)
 - [x] Display device: computer or Android phone -> Chrome web app (Web Bluetooth), built in app/
 - [x] Hosted on GitHub Pages: https://kruiserkat.github.io/lc250-logger/ (works on phone, 2026-12-02)
-- [ ] Units: switch to °F / mph?
+- [x] Units: °F and mph by default, toggle button to switch to metric
 - [ ] Adapter purchased?
 - [ ] Confirm which Toyota Mode 22 IDs respond on this truck (needs a live session)

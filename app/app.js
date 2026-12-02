@@ -27,6 +27,32 @@ const ALL = [...DERIVED, ...PIDS];
 const ORDER = ['boost', 'rpm', 'load', 'throttle', 'map', 'iat', 'coolant', 'timing', 'stft', 'ltft', 'maf', 'speed', 'hvSoc', 'volts', 'oil', 'ambient', 'baro'];
 const defs = ORDER.map((k) => ALL.find((d) => d.key === k)).filter(Boolean);
 
+// ---------- Units ----------
+// Values are kept in metric internally; conversion happens only for display and CSV.
+const CONVERT = {
+  '°C': { unit: '°F', fn: (v) => (v * 9) / 5 + 32 },
+  'km/h': { unit: 'mph', fn: (v) => v * 0.621371 },
+};
+let imperial = localStorage.getItem('units') !== 'metric'; // US units by default
+
+function shown(d, v) {
+  const c = imperial && CONVERT[d.unit];
+  return {
+    unit: c ? c.unit : d.unit,
+    value: v == null ? v : c ? c.fn(v) : v,
+  };
+}
+
+function setUnits(toImperial) {
+  imperial = toImperial;
+  localStorage.setItem('units', imperial ? 'imperial' : 'metric');
+  $('btnUnits').textContent = imperial ? 'Units: °F, mph' : 'Units: °C, km/h';
+  for (const d of defs) {
+    $('tile-' + d.key).querySelector('.unit').textContent = shown(d).unit;
+    renderTile(d);
+  }
+}
+
 function buildTiles() {
   $('tiles').innerHTML = '';
   for (const d of defs) {
@@ -40,7 +66,7 @@ function buildTiles() {
 
 function fmt(key, v) {
   if (v == null || Number.isNaN(v)) return '–';
-  if (key === 'rpm' || key === 'speed') return Math.round(v).toString();
+  if (key === 'rpm' || key === 'speed' || (imperial && ['coolant', 'iat', 'ambient', 'oil'].includes(key))) return Math.round(v).toString();
   if (key === 'volts' || key === 'boost') return v.toFixed(1);
   return Math.abs(v) < 100 ? v.toFixed(1) : Math.round(v).toString();
 }
@@ -49,7 +75,7 @@ function renderTile(d) {
   const el = $('tile-' + d.key);
   const v = state.values[d.key];
   el.classList.toggle('na', v == null);
-  el.querySelector('.value span').textContent = fmt(d.key, v);
+  el.querySelector('.value span').textContent = fmt(d.key, shown(d, v).value);
   drawSpark(el.querySelector('canvas'), state.history[d.key] || [], d);
 }
 
@@ -193,11 +219,12 @@ async function pollLoop() {
 
 // ---------- Logging ----------
 
-const LOG_KEYS = defs.map((d) => d.key);
-
 function recordRow() {
   const t = ((Date.now() - state.logStart) / 1000).toFixed(2);
-  state.rows.push([t, ...LOG_KEYS.map((k) => (state.values[k] == null ? '' : +state.values[k].toFixed(3)))]);
+  state.rows.push([t, ...defs.map((d) => {
+    const v = shown(d, state.values[d.key]).value;
+    return v == null ? '' : +v.toFixed(3);
+  })]);
 }
 
 function toggleLog() {
@@ -206,18 +233,22 @@ function toggleLog() {
   if (state.logging) {
     state.rows = [];
     state.logStart = Date.now();
+    state.logImperial = imperial;
+    $('btnUnits').disabled = true; // keep one set of units per log file
     btn.textContent = 'Stop logging';
     btn.classList.add('recording');
     $('btnDownload').disabled = true;
   } else {
     btn.textContent = 'Start logging';
+    $('btnUnits').disabled = false;
     btn.classList.remove('recording');
     $('btnDownload').disabled = state.rows.length === 0;
   }
 }
 
 function downloadCsv() {
-  const header = ['time_s', ...defs.map((d) => `${d.key}_${d.unit.replace('°', 'deg').replace('/', 'per')}`)];
+  const unitOf = (d) => (state.logImperial && CONVERT[d.unit] ? CONVERT[d.unit].unit : d.unit);
+  const header = ['time_s', ...defs.map((d) => `${d.key}_${unitOf(d).replace('°', 'deg').replace('/', 'per')}`)];
   const csv = [header, ...state.rows].map((r) => r.join(',')).join('\n');
   const blob = new Blob([csv], { type: 'text/csv' });
   const a = document.createElement('a');
@@ -246,6 +277,8 @@ async function readCodes() {
 // ---------- Wire up ----------
 
 buildTiles();
+setUnits(imperial);
+$('btnUnits').onclick = () => setUnits(!imperial);
 $('btnConnect').onclick = connectBle;
 $('btnDemo').onclick = connectDemo;
 $('btnDisconnect').onclick = () => stop();
