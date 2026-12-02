@@ -27,3 +27,4 @@ Started: 2026-12-02
 - [x] Bench firmware written (firmware/), logic matches simulator; not yet run on hardware
 - [ ] Bench parts ordered (docs/bench-parts.md). User is an experienced electrician with a multimeter and soldering experience
 - [ ] Confirm which Toyota Mode 22 IDs respond on this truck (needs a live session)
+- [ ] Stage 2: identify boost sensor by back-probing (no wiring diagram): docs/stage2-sensor-id.md
