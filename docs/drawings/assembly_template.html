@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LC250 Sensor Box: Drawings and Assembly</title>
+<style>
+  body { font: 15px/1.5 Arial, sans-serif; color: #222; max-width: 960px; margin: 0 auto; padding: 16px; background: #fff; }
+  h1 { font-size: 22px; margin: 8px 0 4px; } h2 { font-size: 18px; margin: 28px 0 8px; border-bottom: 2px solid #1f3864; padding-bottom: 4px; }
+  h3 { font-size: 15px; margin: 18px 0 6px; }
+  .sub { color: #555; margin: 0 0 12px; }
+  .drawing { border: 1px solid #ccc; border-radius: 8px; padding: 6px; background: #fff; overflow-x: auto; }
+  .drawing svg { width: 100%; min-width: 640px; height: auto; display: block; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 14px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #1f3864; color: #fff; }
+  .warn { background: #fdecec; border-left: 4px solid #c62828; padding: 8px 12px; margin: 10px 0; }
+  .note { background: #f4f6f9; border-left: 4px solid #1f3864; padding: 8px 12px; margin: 10px 0; }
+  ol li { margin: 4px 0; } code { background: #f0f0f0; padding: 1px 5px; border-radius: 4px; }
+  @media print { .drawing { break-inside: avoid; } h2 { break-before: page; } h2:first-of-type { break-before: auto; } }
+</style>
+</head>
+<body>
+<h1>LC250 Sensor Box: Drawings and Assembly</h1>
+<p class="sub">Two builds on the same Arduino Uno R4 WiFi: the <b>listen-only sensor logger</b> (goes on the truck first)
+and the <b>bench piggyback</b> (bench only). Build them one at a time; each has its own sketch.</p>
+
+<h2>1. Listen-only sensor logger</h2>
+<div class="drawing"><!--DRAWING1--></div>
+
+<h3>Parts for this build</h3>
+<table>
+<tr><th>Qty</th><th>Part</th></tr>
+<tr><td>1</td><td>Arduino Uno R4 WiFi</td></tr>
+<tr><td>8</td><td>100 kΩ 1% resistors (4 in series from the probes, 4 to ground)</td></tr>
+<tr><td>4</td><td>100 nF ceramic capacitors</td></tr>
+<tr><td>4</td><td>Back-probe pins + leads (5 V REF, SIGNAL, SENSOR GND, SIGNAL 2)</td></tr>
+<tr><td>1</td><td>Breadboard or perfboard, jumper wire</td></tr>
+<tr><td>1</td><td>12 V USB-C adapter + USB-C data cable</td></tr>
+</table>
+
+<h3>Assembly</h3>
+<ol>
+<li>Build four identical channels. Each channel: a <b>series</b> 100 kΩ from the probe lead to a junction; from the junction a 100 kΩ <b>to Arduino GND</b> and a 100 nF <b>to Arduino GND</b>; the junction goes to the Arduino pin.</li>
+<li>Channel junctions to pins: <b>5 V REF → A2</b>, <b>SIGNAL → A1</b>, <b>SENSOR GND → A3</b>, <b>SIGNAL 2 → A4</b>. Leave A0 unused.</li>
+<li>Run one jumper from the divider ground row to the Arduino <b>GND</b> pin.</li>
+<li>Label the four probe leads. If you only log one sensor, still fit the A4 channel; it reads about 0 V with nothing connected.</li>
+<li>Upload <code>firmware/sensor_logger/sensor_logger.ino</code> (Arduino IDE 2, board "Arduino UNO R4 WiFi", library <b>ArduinoBLE</b>).</li>
+</ol>
+<div class="warn"><b>Sensor ground stays isolated.</b> The SENSOR GND probe only goes through its 100 kΩ to A3.
+Don't connect it to Arduino GND or chassis: the firmware measures the offset instead, which avoids a ground loop.</div>
+
+<h3>Bench check (before the truck)</h3>
+<ol>
+<li>Pot ends to Arduino 5V and GND. Probe leads: <b>5 V REF</b> to the 5V pin, <b>SENSOR GND</b> to GND, <b>SIGNAL</b> and <b>SIGNAL 2</b> to the wiper.</li>
+<li>Serial Monitor at 115200 (line ending "Newline"). Measure the 5V pin and type <code>vcc 4.98</code> (your reading).</li>
+<li>Turn the pot: <code>sig1_V</code> should match your meter on the wiper within about 10–20 mV, <code>ref_V</code> should match the 5V pin, <code>gnd_V</code> near 0.</li>
+<li>Logger app: <b>Connect sensor box</b>, pick "LC250 Sensor"; the sensor tiles should follow the pot.</li>
+</ol>
+
+<h3>On the truck</h3>
+<ol>
+<li>Ignition off. Back-probe the sensor connector per <code>docs/stage2-sensor-id.md</code>: 5 V REF, SIGNAL, SENSOR GND (and SIGNAL 2 on the second sensor).</li>
+<li>Route the leads away from ignition coils and the exhaust; secure the board in the cab.</li>
+<li>Power the Arduino from the 12 V USB-C adapter. Connect the OBD adapter and the sensor box in the logger app, then <b>Start logging</b>.</li>
+</ol>
+
+<h2>2. Bench piggyback</h2>
+<div class="drawing"><!--DRAWING2--></div>
+<div class="note">Bench only. Nothing in this build connects to the truck.</div>
+
+<h3>Parts for this build</h3>
+<table>
+<tr><th>Qty</th><th>Part</th></tr>
+<tr><td>1</td><td>Arduino Uno R4 WiFi (same board, different sketch)</td></tr>
+<tr><td>1</td><td>10 kΩ potentiometer (fake sensor)</td></tr>
+<tr><td>1</td><td>5 V single-channel relay module, SPDT (COM / NC / NO)</td></tr>
+<tr><td>1</td><td>Multimeter (fake ECU input)</td></tr>
+<tr><td>–</td><td>Breadboard, jumper wires</td></tr>
+</table>
+
+<h3>Assembly</h3>
+<ol>
+<li><b>Pot:</b> one end to 5V, other end to GND. Wiper is the "SENSOR" net.</li>
+<li><b>SENSOR</b> net → Arduino <b>A1</b> and relay <b>NC</b>.</li>
+<li>Arduino <b>A0</b> (DAC) → relay <b>NO</b>. Jumper <b>A0 → A3</b> (readback self-check).</li>
+<li>Relay <b>COM</b> → meter V+; meter COM → GND. COM is the "ECU input".</li>
+<li>Relay module: <b>VCC → 5V</b>, <b>GND → GND</b>, <b>IN → D7</b>.</li>
+<li>Upload <code>firmware/piggyback_bench/piggyback_bench.ino</code>. If your relay is low-level trigger, set <code>RELAY_ACTIVE_HIGH = false</code> first.</li>
+</ol>
+<div class="warn">Before trusting the failsafe: power-cycle and press reset a few times and confirm the relay never clicks on
+during start-up. Unpowered, COM must read the pot directly.</div>
+
+<h3>Bench test</h3>
+<p>Follow the 8-step checklist in <code>firmware/README.md</code>: pass-through below 5 psi, the signal pulled down above it,
+safety cut-outs (<code>iat 150</code>, <code>knock 5</code>), pulling the A0–A3 jumper (relay must drop), and unplugging USB.
+Also measure A0 with the meter connected: if it sags, add the MCP6002 buffer.</p>
+
+<p class="sub">Generated from <code>docs/drawings/make_assembly.py</code>. Pin numbers match the firmware as of 2026-12-03.</p>
+</body>
+</html>

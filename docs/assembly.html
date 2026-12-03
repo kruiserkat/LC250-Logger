@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LC250 Sensor Box: Drawings and Assembly</title>
+<style>
+  body { font: 15px/1.5 Arial, sans-serif; color: #222; max-width: 960px; margin: 0 auto; padding: 16px; background: #fff; }
+  h1 { font-size: 22px; margin: 8px 0 4px; } h2 { font-size: 18px; margin: 28px 0 8px; border-bottom: 2px solid #1f3864; padding-bottom: 4px; }
+  h3 { font-size: 15px; margin: 18px 0 6px; }
+  .sub { color: #555; margin: 0 0 12px; }
+  .drawing { border: 1px solid #ccc; border-radius: 8px; padding: 6px; background: #fff; overflow-x: auto; }
+  .drawing svg { width: 100%; min-width: 640px; height: auto; display: block; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 14px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #1f3864; color: #fff; }
+  .warn { background: #fdecec; border-left: 4px solid #c62828; padding: 8px 12px; margin: 10px 0; }
+  .note { background: #f4f6f9; border-left: 4px solid #1f3864; padding: 8px 12px; margin: 10px 0; }
+  ol li { margin: 4px 0; } code { background: #f0f0f0; padding: 1px 5px; border-radius: 4px; }
+  @media print { .drawing { break-inside: avoid; } h2 { break-before: page; } h2:first-of-type { break-before: auto; } }
+</style>
+</head>
+<body>
+<h1>LC250 Sensor Box: Drawings and Assembly</h1>
+<p class="sub">Two builds on the same Arduino Uno R4 WiFi: the <b>listen-only sensor logger</b> (goes on the truck first)
+and the <b>bench piggyback</b> (bench only). Build them one at a time; each has its own sketch.</p>
+
+<h2>1. Listen-only sensor logger</h2>
+<div class="drawing"><svg viewBox="0 0 900 620" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="13">
+<text x="20" y="28" font-size="17" text-anchor="start" fill="#222" font-weight="bold">Sensor logger (listen-only) wiring</text>
+<text x="20" y="48" font-size="12" text-anchor="start" fill="#555">All ⏚ = Arduino GND. Truck connections only touch the 100 kΩ resistors.</text>
+<rect x="20" y="75" width="170" height="270" rx="6" fill="#fff7e6" stroke="#222" stroke-width="2"/>
+<text x="105" y="98" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">Boost sensor</text>
+<text x="105" y="114" font-size="11" text-anchor="middle" fill="#555">connector (back-probed)</text>
+<rect x="20" y="395" width="170" height="70" rx="6" fill="#fff7e6" stroke="#222" stroke-width="2"/>
+<text x="105" y="418" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">Sensor 2 (optional)</text>
+<rect x="640" y="75" width="160" height="420" rx="6" fill="#e8f1fb" stroke="#222" stroke-width="2"/>
+<text x="720" y="280" font-size="15" text-anchor="middle" fill="#222" font-weight="bold">Arduino</text>
+<text x="720" y="298" font-size="13" text-anchor="middle" fill="#222">Uno R4 WiFi</text>
+<circle cx="190" cy="140" r="4" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="180" y="132" font-size="12" text-anchor="end" fill="#b5651d" font-weight="bold">5 V REF</text>
+<polyline points="190,140 250.0,140" fill="none" stroke="#b5651d" stroke-width="2"/>
+<polyline points="300.0,140 360,140" fill="none" stroke="#b5651d" stroke-width="2"/>
+<rect x="250.0" y="132" width="50" height="16" fill="#fff" stroke="#b5651d" stroke-width="2"/>
+<text x="275.0" y="127" font-size="12" text-anchor="middle" fill="#222">R 100 kΩ</text>
+<circle cx="420" cy="140" r="4" fill="#222"/>
+<polyline points="360,140 640,140" fill="none" stroke="#b5651d" stroke-width="2"/>
+<polyline points="420,140 420,150.0" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="420,190.0 420,200" fill="none" stroke="#222" stroke-width="2"/>
+<rect x="412" y="150.0" width="16" height="40" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="406" y="174.0" font-size="12" text-anchor="end" fill="#222">100 kΩ</text>
+<polyline points="420,200 420,208" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="408,208 432,208" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="413,213 427,213" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="418,218 422,218" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="420,140 500,140" fill="none" stroke="#b5651d" stroke-width="2"/>
+<circle cx="500" cy="140" r="4" fill="#222"/>
+<polyline points="500,140 500,166.0" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="500,174.0 500,200" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="488,166.0 512,166.0" fill="none" stroke="#222" stroke-width="3"/>
+<polyline points="488,174.0 512,174.0" fill="none" stroke="#222" stroke-width="3"/>
+<text x="516" y="174.0" font-size="12" text-anchor="start" fill="#222">100 nF</text>
+<polyline points="500,200 500,208" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="488,208 512,208" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="493,213 507,213" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="498,218 502,218" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="640" cy="140" r="4" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="650" y="144" font-size="13" text-anchor="start" fill="#222" font-weight="bold">A2</text>
+<circle cx="190" cy="230" r="4" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="180" y="222" font-size="12" text-anchor="end" fill="#1a7f37" font-weight="bold">SIGNAL</text>
+<polyline points="190,230 250.0,230" fill="none" stroke="#1a7f37" stroke-width="2"/>
+<polyline points="300.0,230 360,230" fill="none" stroke="#1a7f37" stroke-width="2"/>
+<rect x="250.0" y="222" width="50" height="16" fill="#fff" stroke="#1a7f37" stroke-width="2"/>
+<text x="275.0" y="217" font-size="12" text-anchor="middle" fill="#222">R 100 kΩ</text>
+<circle cx="420" cy="230" r="4" fill="#222"/>
+<polyline points="360,230 640,230" fill="none" stroke="#1a7f37" stroke-width="2"/>
+<polyline points="420,230 420,240.0" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="420,280.0 420,290" fill="none" stroke="#222" stroke-width="2"/>
+<rect x="412" y="240.0" width="16" height="40" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="406" y="264.0" font-size="12" text-anchor="end" fill="#222">100 kΩ</text>
+<polyline points="420,290 420,298" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="408,298 432,298" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="413,303 427,303" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="418,308 422,308" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="420,230 500,230" fill="none" stroke="#1a7f37" stroke-width="2"/>
+<circle cx="500" cy="230" r="4" fill="#222"/>
+<polyline points="500,230 500,256.0" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="500,264.0 500,290" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="488,256.0 512,256.0" fill="none" stroke="#222" stroke-width="3"/>
+<polyline points="488,264.0 512,264.0" fill="none" stroke="#222" stroke-width="3"/>
+<text x="516" y="264.0" font-size="12" text-anchor="start" fill="#222">100 nF</text>
+<polyline points="500,290 500,298" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="488,298 512,298" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="493,303 507,303" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="498,308 502,308" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="640" cy="230" r="4" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="650" y="234" font-size="13" text-anchor="start" fill="#222" font-weight="bold">A1</text>
+<circle cx="190" cy="320" r="4" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="180" y="312" font-size="12" text-anchor="end" fill="#555" font-weight="bold">SENSOR GND</text>
+<polyline points="190,320 250.0,320" fill="none" stroke="#555" stroke-width="2"/>
+<polyline points="300.0,320 360,320" fill="none" stroke="#555" stroke-width="2"/>
+<rect x="250.0" y="312" width="50" height="16" fill="#fff" stroke="#555" stroke-width="2"/>
+<text x="275.0" y="307" font-size="12" text-anchor="middle" fill="#222">R 100 kΩ</text>
+<circle cx="420" cy="320" r="4" fill="#222"/>
+<polyline points="360,320 640,320" fill="none" stroke="#555" stroke-width="2"/>
+<polyline points="420,320 420,330.0" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="420,370.0 420,380" fill="none" stroke="#222" stroke-width="2"/>
+<rect x="412" y="330.0" width="16" height="40" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="406" y="354.0" font-size="12" text-anchor="end" fill="#222">100 kΩ</text>
+<polyline points="420,380 420,388" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="408,388 432,388" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="413,393 427,393" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="418,398 422,398" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="420,320 500,320" fill="none" stroke="#555" stroke-width="2"/>
+<circle cx="500" cy="320" r="4" fill="#222"/>
+<polyline points="500,320 500,346.0" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="500,354.0 500,380" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="488,346.0 512,346.0" fill="none" stroke="#222" stroke-width="3"/>
+<polyline points="488,354.0 512,354.0" fill="none" stroke="#222" stroke-width="3"/>
+<text x="516" y="354.0" font-size="12" text-anchor="start" fill="#222">100 nF</text>
+<polyline points="500,380 500,388" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="488,388 512,388" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="493,393 507,393" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="498,398 502,398" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="640" cy="320" r="4" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="650" y="324" font-size="13" text-anchor="start" fill="#222" font-weight="bold">A3</text>
+<circle cx="190" cy="440" r="4" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="180" y="432" font-size="12" text-anchor="end" fill="#1a7f37" font-weight="bold">SIGNAL 2</text>
+<polyline points="190,440 250.0,440" fill="none" stroke="#1a7f37" stroke-width="2"/>
+<polyline points="300.0,440 360,440" fill="none" stroke="#1a7f37" stroke-width="2"/>
+<rect x="250.0" y="432" width="50" height="16" fill="#fff" stroke="#1a7f37" stroke-width="2"/>
+<text x="275.0" y="427" font-size="12" text-anchor="middle" fill="#222">R 100 kΩ</text>
+<circle cx="420" cy="440" r="4" fill="#222"/>
+<polyline points="360,440 640,440" fill="none" stroke="#1a7f37" stroke-width="2"/>
+<polyline points="420,440 420,450.0" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="420,490.0 420,500" fill="none" stroke="#222" stroke-width="2"/>
+<rect x="412" y="450.0" width="16" height="40" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="406" y="474.0" font-size="12" text-anchor="end" fill="#222">100 kΩ</text>
+<polyline points="420,500 420,508" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="408,508 432,508" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="413,513 427,513" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="418,518 422,518" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="420,440 500,440" fill="none" stroke="#1a7f37" stroke-width="2"/>
+<circle cx="500" cy="440" r="4" fill="#222"/>
+<polyline points="500,440 500,466.0" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="500,474.0 500,500" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="488,466.0 512,466.0" fill="none" stroke="#222" stroke-width="3"/>
+<polyline points="488,474.0 512,474.0" fill="none" stroke="#222" stroke-width="3"/>
+<text x="516" y="474.0" font-size="12" text-anchor="start" fill="#222">100 nF</text>
+<polyline points="500,500 500,508" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="488,508 512,508" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="493,513 507,513" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="498,518 502,518" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="640" cy="440" r="4" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="650" y="444" font-size="13" text-anchor="start" fill="#222" font-weight="bold">A4</text>
+<circle cx="640" cy="480" r="4" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="650" y="484" font-size="13" text-anchor="start" fill="#222" font-weight="bold">GND</text>
+<polyline points="640,480 600,480" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="600,480 600,488" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="588,488 612,488" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="593,493 607,493" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="598,498 602,498" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="800,250 850,250" fill="none" stroke="#222" stroke-width="2"/>
+<text x="792" y="245" font-size="12" text-anchor="end" fill="#222">USB-C</text>
+<rect x="805" y="255" width="85" height="70" rx="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="847" y="280" font-size="11" text-anchor="middle" fill="#222">12 V USB-C</text>
+<text x="847" y="296" font-size="11" text-anchor="middle" fill="#222">adapter</text>
+<text x="847" y="312" font-size="10" text-anchor="middle" fill="#555">(cab outlet)</text>
+<rect x="20" y="555" width="590" height="46" rx="6" fill="#fdecec" stroke="#c62828" stroke-width="2"/>
+<text x="32" y="575" font-size="13" text-anchor="start" fill="#c62828" font-weight="bold">SENSOR GND only goes through its own resistor to A3.</text>
+<text x="32" y="593" font-size="12" text-anchor="start" fill="#c62828">Never tie it to Arduino GND (ground loop). Sensor 2 shares the 5 V REF and GND.</text>
+</svg></div>
+
+<h3>Parts for this build</h3>
+<table>
+<tr><th>Qty</th><th>Part</th></tr>
+<tr><td>1</td><td>Arduino Uno R4 WiFi</td></tr>
+<tr><td>8</td><td>100 kΩ 1% resistors (4 in series from the probes, 4 to ground)</td></tr>
+<tr><td>4</td><td>100 nF ceramic capacitors</td></tr>
+<tr><td>4</td><td>Back-probe pins + leads (5 V REF, SIGNAL, SENSOR GND, SIGNAL 2)</td></tr>
+<tr><td>1</td><td>Breadboard or perfboard, jumper wire</td></tr>
+<tr><td>1</td><td>12 V USB-C adapter + USB-C data cable</td></tr>
+</table>
+
+<h3>Assembly</h3>
+<ol>
+<li>Build four identical channels. Each channel: a <b>series</b> 100 kΩ from the probe lead to a junction; from the junction a 100 kΩ <b>to Arduino GND</b> and a 100 nF <b>to Arduino GND</b>; the junction goes to the Arduino pin.</li>
+<li>Channel junctions to pins: <b>5 V REF → A2</b>, <b>SIGNAL → A1</b>, <b>SENSOR GND → A3</b>, <b>SIGNAL 2 → A4</b>. Leave A0 unused.</li>
+<li>Run one jumper from the divider ground row to the Arduino <b>GND</b> pin.</li>
+<li>Label the four probe leads. If you only log one sensor, still fit the A4 channel; it reads about 0 V with nothing connected.</li>
+<li>Upload <code>firmware/sensor_logger/sensor_logger.ino</code> (Arduino IDE 2, board "Arduino UNO R4 WiFi", library <b>ArduinoBLE</b>).</li>
+</ol>
+<div class="warn"><b>Sensor ground stays isolated.</b> The SENSOR GND probe only goes through its 100 kΩ to A3.
+Don't connect it to Arduino GND or chassis: the firmware measures the offset instead, which avoids a ground loop.</div>
+
+<h3>Bench check (before the truck)</h3>
+<ol>
+<li>Pot ends to Arduino 5V and GND. Probe leads: <b>5 V REF</b> to the 5V pin, <b>SENSOR GND</b> to GND, <b>SIGNAL</b> and <b>SIGNAL 2</b> to the wiper.</li>
+<li>Serial Monitor at 115200 (line ending "Newline"). Measure the 5V pin and type <code>vcc 4.98</code> (your reading).</li>
+<li>Turn the pot: <code>sig1_V</code> should match your meter on the wiper within about 10–20 mV, <code>ref_V</code> should match the 5V pin, <code>gnd_V</code> near 0.</li>
+<li>Logger app: <b>Connect sensor box</b>, pick "LC250 Sensor"; the sensor tiles should follow the pot.</li>
+</ol>
+
+<h3>On the truck</h3>
+<ol>
+<li>Ignition off. Back-probe the sensor connector per <code>docs/stage2-sensor-id.md</code>: 5 V REF, SIGNAL, SENSOR GND (and SIGNAL 2 on the second sensor).</li>
+<li>Route the leads away from ignition coils and the exhaust; secure the board in the cab.</li>
+<li>Power the Arduino from the 12 V USB-C adapter. Connect the OBD adapter and the sensor box in the logger app, then <b>Start logging</b>.</li>
+</ol>
+
+<h2>2. Bench piggyback</h2>
+<div class="drawing"><svg viewBox="0 0 900 520" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="13">
+<text x="20" y="28" font-size="17" text-anchor="start" fill="#222" font-weight="bold">Bench piggyback wiring</text>
+<text x="20" y="48" font-size="12" text-anchor="start" fill="#555">Pot = fake boost sensor. Meter = fake ECU input. All ⏚ = Arduino GND, +5V = Arduino 5V.</text>
+<rect x="60" y="400" width="700" height="90" rx="6" fill="#e8f1fb" stroke="#222" stroke-width="2"/>
+<text x="410" y="465" font-size="15" text-anchor="middle" fill="#222" font-weight="bold">Arduino Uno R4 WiFi</text>
+<circle cx="100" cy="400" r="4" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="100" y="420" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">5V</text>
+<circle cx="160" cy="400" r="4" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="160" y="420" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">GND</text>
+<circle cx="260" cy="400" r="4" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="260" y="420" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">A1</text>
+<circle cx="380" cy="400" r="4" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="380" y="420" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">A0</text>
+<circle cx="440" cy="400" r="4" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="440" y="420" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">A3</text>
+<circle cx="600" cy="400" r="4" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="600" y="420" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">D7</text>
+<polyline points="100,380 100,370" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="90,370 110,370" fill="none" stroke="#222" stroke-width="2"/>
+<text x="100" y="365" font-size="12" text-anchor="middle" fill="#222" font-weight="bold">+5V</text>
+<polyline points="100,380 100,400" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="160,400 160,382" fill="none" stroke="#222" stroke-width="2"/>
+<text x="160" y="376" font-size="14" text-anchor="middle" fill="#222">⏚</text>
+<polyline points="200,130 200,160.0" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="200,200.0 200,230" fill="none" stroke="#222" stroke-width="2"/>
+<rect x="192" y="160.0" width="16" height="40" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="186" y="184.0" font-size="12" text-anchor="end" fill="#222">10 kΩ pot</text>
+<polyline points="200,130 200,120" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="190,120 210,120" fill="none" stroke="#222" stroke-width="2"/>
+<text x="200" y="115" font-size="12" text-anchor="middle" fill="#222" font-weight="bold">+5V</text>
+<polyline points="200,230 200,238" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="188,238 212,238" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="193,243 207,243" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="198,248 202,248" fill="none" stroke="#222" stroke-width="2"/>
+<polygon points="212,180 224,174 224,186" fill="#222"/>
+<polyline points="224,180 260,180" fill="none" stroke="#1a7f37" stroke-width="2"/>
+<circle cx="260" cy="180" r="4" fill="#1a7f37"/>
+<polyline points="260,180 260,400" fill="none" stroke="#1a7f37" stroke-width="2"/>
+<text x="268" y="300" font-size="12" text-anchor="start" fill="#1a7f37" font-weight="bold">SENSOR</text>
+<polyline points="260,180 260,95 580,95 580,150" fill="none" stroke="#1a7f37" stroke-width="2"/>
+<polyline points="380,400 380,122 480,122 480,68 660,68 660,150" fill="none" stroke="#1f4fb4" stroke-width="2"/>
+<text x="388" y="300" font-size="12" text-anchor="start" fill="#1f4fb4" font-weight="bold">DAC</text>
+<circle cx="380" cy="340" r="4" fill="#1f4fb4"/>
+<polyline points="380,340 440,340 440,400" fill="none" stroke="#1f4fb4" stroke-width="2"/>
+<text x="410" y="333" font-size="11" text-anchor="middle" fill="#1f4fb4">jumper</text>
+<rect x="520" y="150" width="180" height="150" rx="6" fill="#f3ecfb" stroke="#222" stroke-width="2"/>
+<text x="610" y="230" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">Relay module</text>
+<text x="610" y="246" font-size="11" text-anchor="middle" fill="#555">5 V, SPDT</text>
+<circle cx="580" cy="150" r="4" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="580" y="168" font-size="12" text-anchor="middle" fill="#222" font-weight="bold">NC</text>
+<circle cx="660" cy="150" r="4" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="660" y="168" font-size="12" text-anchor="middle" fill="#222" font-weight="bold">NO</text>
+<circle cx="700" cy="200" r="4" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="690" y="204" font-size="12" text-anchor="end" fill="#222" font-weight="bold">COM</text>
+<polyline points="690,196 600,172" fill="none" stroke="#7b3fb3" stroke-width="2"/>
+<polyline points="690,196 650,172" fill="none" stroke="#7b3fb3" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="610" y="196" font-size="10" text-anchor="middle" fill="#7b3fb3">off</text>
+<circle cx="560" cy="300" r="4" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="560" y="290" font-size="11" text-anchor="middle" fill="#222">VCC</text>
+<polyline points="560,300 560,330" fill="none" stroke="#222" stroke-width="2"/>
+<text x="560" y="345" font-size="12" text-anchor="middle" fill="#222" font-weight="bold">+5V</text>
+<circle cx="610" cy="300" r="4" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="610" y="290" font-size="11" text-anchor="middle" fill="#222">IN</text>
+<polyline points="610,300 610,360 600,360 600,400" fill="none" stroke="#7b3fb3" stroke-width="2"/>
+<circle cx="670" cy="300" r="4" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="670" y="290" font-size="11" text-anchor="middle" fill="#222">GND</text>
+<polyline points="670,300 670,320" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="670,320 670,328" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="658,328 682,328" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="663,333 677,333" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="668,338 672,338" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="700,200 820,200 820,225" fill="none" stroke="#7b3fb3" stroke-width="2"/>
+<text x="760" y="192" font-size="12" text-anchor="middle" fill="#7b3fb3" font-weight="bold">ECU</text>
+<circle cx="820" cy="260" r="35" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="820" y="266" font-size="20" text-anchor="middle" fill="#222" font-weight="bold">V</text>
+<text x="865" y="250" font-size="11" text-anchor="start" fill="#555">meter</text>
+<text x="825" y="222" font-size="13" text-anchor="start" fill="#222">+</text>
+<polyline points="820,295 820,320" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="820,320 820,328" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="808,328 832,328" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="813,333 827,333" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="818,338 822,338" fill="none" stroke="#222" stroke-width="2"/>
+<rect x="772" y="400" width="122" height="86" rx="6" fill="#fdf6e3" stroke="#b08900" stroke-width="1.5"/>
+<text x="780" y="420" font-size="11" text-anchor="start" fill="#7a5d00">Relay off (no</text>
+<text x="780" y="436" font-size="11" text-anchor="start" fill="#7a5d00">power, reset, fault):</text>
+<text x="780" y="454" font-size="11" text-anchor="start" fill="#7a5d00" font-weight="bold">COM = NC = sensor</text>
+<text x="780" y="472" font-size="11" text-anchor="start" fill="#7a5d00">Factory signal.</text>
+</svg></div>
+<div class="note">Bench only. Nothing in this build connects to the truck.</div>
+
+<h3>Parts for this build</h3>
+<table>
+<tr><th>Qty</th><th>Part</th></tr>
+<tr><td>1</td><td>Arduino Uno R4 WiFi (same board, different sketch)</td></tr>
+<tr><td>1</td><td>10 kΩ potentiometer (fake sensor)</td></tr>
+<tr><td>1</td><td>5 V single-channel relay module, SPDT (COM / NC / NO)</td></tr>
+<tr><td>1</td><td>Multimeter (fake ECU input)</td></tr>
+<tr><td>–</td><td>Breadboard, jumper wires</td></tr>
+</table>
+
+<h3>Assembly</h3>
+<ol>
+<li><b>Pot:</b> one end to 5V, other end to GND. Wiper is the "SENSOR" net.</li>
+<li><b>SENSOR</b> net → Arduino <b>A1</b> and relay <b>NC</b>.</li>
+<li>Arduino <b>A0</b> (DAC) → relay <b>NO</b>. Jumper <b>A0 → A3</b> (readback self-check).</li>
+<li>Relay <b>COM</b> → meter V+; meter COM → GND. COM is the "ECU input".</li>
+<li>Relay module: <b>VCC → 5V</b>, <b>GND → GND</b>, <b>IN → D7</b>.</li>
+<li>Upload <code>firmware/piggyback_bench/piggyback_bench.ino</code>. If your relay is low-level trigger, set <code>RELAY_ACTIVE_HIGH = false</code> first.</li>
+</ol>
+<div class="warn">Before trusting the failsafe: power-cycle and press reset a few times and confirm the relay never clicks on
+during start-up. Unpowered, COM must read the pot directly.</div>
+
+<h3>Bench test</h3>
+<p>Follow the 8-step checklist in <code>firmware/README.md</code>: pass-through below 5 psi, the signal pulled down above it,
+safety cut-outs (<code>iat 150</code>, <code>knock 5</code>), pulling the A0–A3 jumper (relay must drop), and unplugging USB.
+Also measure A0 with the meter connected: if it sags, add the MCP6002 buffer.</p>
+
+<p class="sub">Generated from <code>docs/drawings/make_assembly.py</code>. Pin numbers match the firmware as of 2026-12-03.</p>
+</body>
+</html>
