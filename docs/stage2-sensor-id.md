@@ -32,7 +32,8 @@ Cross-check with the logger: PID 0B "Manifold press." should track the MAP senso
 
 ## 4. Record the curve
 Write down key-on (engine off) voltage for each sensor along with the logger's baro reading.
-Then get readings under boost: needs a passenger, or the Arduino logging the voltage during a
+Then get readings under boost: needs a passenger, or the listen-only sensor logger
+(firmware/sensor_logger) recording the voltage during a
 drive (see below), alongside the OBD logger. With 2+ points (key-on = baro, and boost points matched
 against PID 0B where it applies) we can fit `vMin/vMax/kPaMin/kPaMax`.
 

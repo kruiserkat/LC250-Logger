@@ -2,3 +2,4 @@ node_modules/
 *.csv
 firmware/test/vectors.txt
 firmware/test/logic_test
+firmware/test/packet_test

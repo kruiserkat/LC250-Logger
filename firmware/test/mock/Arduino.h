@@ -6,7 +6,7 @@
 #include <cmath>
 #include <string>
 #include <math.h>
-enum { A0 = 14, A1, A2, A3 }; enum { LOW = 0, HIGH = 1, OUTPUT = 1 };
+enum { A0 = 14, A1, A2, A3, A4, A5 }; enum { LOW = 0, HIGH = 1, OUTPUT = 1 };
 inline void pinMode(int, int) {} inline void digitalWrite(int, int) {}
 inline int analogRead(int) { return 0; } inline void analogWrite(int, int) {}
 inline void analogReadResolution(int) {} inline void analogWriteResolution(int) {}

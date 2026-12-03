@@ -1,6 +1,7 @@
 import { Elm327 } from './elm327.js';
 import { PIDS, DERIVED, WOT_THROTTLE_PCT } from './pids.js';
 import { BleTransport, SimTransport } from './transports.js';
+import { SensorBox, SimSensorBox } from './sensorbox.js';
 
 const $ = (id) => document.getElementById(id);
 const HISTORY = 120; // samples kept per sparkline
@@ -19,14 +20,23 @@ const state = {
   logging: false,
   rows: [],
   logStart: 0,
+  sensor: null,   // listen-only sensor box (firmware/sensor_logger)
 };
 
 // ---------- UI ----------
 
 // Highest estimated power seen during a full-throttle pull. Tap the tile to reset.
 const PEAK = { key: 'hpPeak', name: 'Peak est. power (full throttle) · tap to reset', unit: 'hp', min: 0, max: 350 };
-const ALL = [...DERIVED, PEAK, ...PIDS];
-const ORDER = ['boost', 'rpm', 'hpPeak', 'hpEst', 'load', 'throttle', 'map', 'iat', 'coolant', 'timing', 'stft', 'ltft', 'maf', 'speed', 'hvSoc', 'volts', 'oil', 'ambient', 'baro'];
+// Sensor box channels: shown only while the sensor box is connected.
+const SENSOR_DEFS = [
+  { key: 'sb1n', name: 'Sensor 1 (ref-corrected)', unit: 'V', min: 0, max: 5, sensor: true },
+  { key: 'sb2n', name: 'Sensor 2 (ref-corrected)', unit: 'V', min: 0, max: 5, sensor: true },
+  { key: 'sb1', name: 'Sensor 1 signal (raw)', unit: 'V', min: 0, max: 5, sensor: true },
+  { key: 'sbRef', name: 'Sensor 5 V reference', unit: 'V', min: 4.5, max: 5.5, sensor: true },
+  { key: 'sbGnd', name: 'Sensor ground offset', unit: 'V', min: -0.1, max: 0.1, sensor: true },
+];
+const ALL = [...DERIVED, PEAK, ...PIDS, ...SENSOR_DEFS];
+const ORDER = ['boost', 'rpm', 'hpPeak', 'sb1n', 'sb2n', 'hpEst', 'load', 'throttle', 'map', 'iat', 'coolant', 'timing', 'stft', 'ltft', 'maf', 'speed', 'hvSoc', 'volts', 'oil', 'ambient', 'baro', 'sb1', 'sbRef', 'sbGnd'];
 const defs = ORDER.map((k) => ALL.find((d) => d.key === k)).filter(Boolean);
 
 // ---------- Units ----------
@@ -61,6 +71,7 @@ function buildTiles() {
     const el = document.createElement('div');
     el.className = 'tile na' + (BIG.has(d.key) ? ' big' : '');
     el.id = 'tile-' + d.key;
+    if (d.sensor) el.hidden = true;
     el.innerHTML = `<div class="name">${d.name}</div><div class="value"><span>–</span><span class="unit">${d.unit}</span></div><canvas></canvas>`;
     $('tiles').append(el);
   }
@@ -69,6 +80,7 @@ function buildTiles() {
 function fmt(key, v) {
   if (v == null || Number.isNaN(v)) return '–';
   if (key === 'rpm' || key === 'speed' || key === 'hpEst' || key === 'hpPeak' || (imperial && ['coolant', 'iat', 'ambient', 'oil'].includes(key))) return Math.round(v).toString();
+  if (key.startsWith('sb')) return v.toFixed(3);
   if (key === 'volts' || key === 'boost') return v.toFixed(1);
   return Math.abs(v) < 100 ? v.toFixed(1) : Math.round(v).toString();
 }
@@ -120,7 +132,7 @@ function setConnected(on) {
   $('btnConnect').hidden = on;
   $('btnDemo').hidden = on;
   $('btnDisconnect').hidden = !on;
-  $('btnLog').disabled = !on;
+  $('btnLog').disabled = !on && !state.sensor;
   $('btnCodes').disabled = !on;
 }
 
@@ -166,7 +178,7 @@ async function connectDemo() {
 
 function stop(reason = 'Not connected') {
   state.running = false;
-  if (state.logging) toggleLog();
+  if (state.logging && !state.sensor) toggleLog();
   state.transport?.disconnect();
   state.transport = null;
   state.elm = null;
@@ -202,15 +214,7 @@ async function pollLoop() {
     if (v.hpEst != null && v.throttle != null && v.throttle >= WOT_THROTTLE_PCT) {
       v.hpPeak = Math.max(v.hpPeak ?? 0, v.hpEst);
     }
-    for (const d of defs) {
-      const v = state.values[d.key];
-      if (v == null) continue;
-      const h = (state.history[d.key] ||= []);
-      h.push(v);
-      if (h.length > HISTORY) h.shift();
-    }
-    defs.forEach(renderTile);
-    if (state.logging) recordRow();
+    afterUpdate();
 
     const now = performance.now();
     if (now - rateT > 2000) {
@@ -220,6 +224,64 @@ async function pollLoop() {
     }
     cycle++;
     await new Promise((r) => setTimeout(r, 0));
+  }
+}
+
+// Store history, redraw tiles and record a log row (called per poll cycle, or per
+// sensor-box reading when the OBD adapter isn't connected).
+function afterUpdate() {
+  for (const d of defs) {
+    const v = state.values[d.key];
+    if (v == null) continue;
+    const h = (state.history[d.key] ||= []);
+    h.push(v);
+    if (h.length > HISTORY) h.shift();
+  }
+  defs.forEach(renderTile);
+  if (state.logging) recordRow();
+}
+
+// ---------- Sensor box (listen-only) ----------
+
+function onSensorReading(r) {
+  Object.assign(state.values, { sb1: r.sig1, sb1n: r.sig1Norm, sb2n: r.sig2Norm, sbRef: r.ref, sbGnd: r.gnd });
+  if (!state.running) afterUpdate();
+}
+
+function showSensorTiles(on) {
+  SENSOR_DEFS.forEach((d) => { $('tile-' + d.key).hidden = !on; });
+  $('btnSensor').textContent = on ? 'Disconnect sensor box' : 'Connect sensor box';
+}
+
+async function toggleSensor() {
+  if (state.sensor) return dropSensor();
+  // In demo mode, connect a simulated sensor box that follows the simulated truck.
+  const box = state.transport instanceof SimTransport ? new SimSensorBox(() => state.values) : new SensorBox();
+  if (!(box instanceof SimSensorBox) && !BleTransport.available()) {
+    notice('This browser cannot use Bluetooth. Use Chrome.');
+    return;
+  }
+  try {
+    const name = await box.connect(onSensorReading, () => dropSensor('Sensor box disconnected'));
+    state.sensor = box;
+    showSensorTiles(true);
+    $('btnLog').disabled = false;
+    log('Sensor box connected: ' + name);
+  } catch (e) {
+    notice(e.message);
+    log('Sensor box error: ' + e.message);
+  }
+}
+
+function dropSensor(reason) {
+  state.sensor?.disconnect();
+  state.sensor = null;
+  for (const d of SENSOR_DEFS) state.values[d.key] = null;
+  showSensorTiles(false);
+  if (reason) notice(reason);
+  if (!state.running) {
+    if (state.logging) toggleLog();
+    $('btnLog').disabled = true;
   }
 }
 
@@ -296,6 +358,7 @@ $('btnDisconnect').onclick = () => stop();
 $('btnLog').onclick = toggleLog;
 $('btnDownload').onclick = downloadCsv;
 $('btnCodes').onclick = readCodes;
+$('btnSensor').onclick = toggleSensor;
 if (!BleTransport.available()) {
   notice('Bluetooth is not available in this browser. Demo mode still works. For the truck, use Chrome.');
 }

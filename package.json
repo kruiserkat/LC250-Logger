@@ -5,6 +5,6 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "start": "python3 -m http.server 8080 -d app",
-    "test:firmware": "node firmware/test/gen_vectors.mjs > firmware/test/vectors.txt && g++ -std=c++17 -Wall -o firmware/test/logic_test firmware/test/logic_test.cpp && ./firmware/test/logic_test firmware/test/vectors.txt && g++ -std=c++17 -Wall -Wextra -Ifirmware/test/mock -x c++ -o /dev/null firmware/test/sketch_compile.cpp && echo 'sketch compiles (mock headers)'"
+    "test:firmware": "node firmware/test/gen_vectors.mjs > firmware/test/vectors.txt && g++ -std=c++17 -Wall -o firmware/test/logic_test firmware/test/logic_test.cpp && ./firmware/test/logic_test firmware/test/vectors.txt && g++ -std=c++17 -Wall -Wextra -Ifirmware/test/mock -x c++ -o /dev/null firmware/test/sketch_compile.cpp && echo 'sketch compiles (mock headers)' && g++ -std=c++17 -Wall -o firmware/test/packet_test firmware/test/packet_test.cpp && ./firmware/test/packet_test && g++ -std=c++17 -Wall -Wextra -Ifirmware/test/mock -x c++ -o /dev/null firmware/test/logger_compile.cpp && echo 'sensor logger compiles (mock headers)'"
   }
 }
