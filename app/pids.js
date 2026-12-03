@@ -28,7 +28,20 @@ export const DERIVED = [
     needs: ['map', 'baro'],
     compute: (v) => (v.map - v.baro) * 0.145038,
   },
+  {
+    // Rough engine power from airflow: about 1.3 hp at the crank per g/s of air
+    // (rich full-throttle mixture, typical gasoline efficiency). Only meaningful at
+    // full throttle, engine only (not the hybrid motor), and only for before/after
+    // comparisons on the same truck: an aftermarket intake can shift the airflow reading.
+    key: 'hpEst', name: 'Est. engine power', unit: 'hp', min: 0, max: 350,
+    needs: ['maf'],
+    compute: (v) => v.maf * HP_PER_GPS,
+  },
 ];
+
+export const HP_PER_GPS = 1.3;
+// Throttle above this counts as a full-throttle pull for the peak power reading.
+export const WOT_THROTTLE_PCT = 85;
 
 // Placeholder for Toyota enhanced data (Mode 22). Fill in after testing on the truck.
 // Example shape: { header: '7E0', did: '1234', key: 'x', name: 'X', unit: '', decode: (bytes) => ... }

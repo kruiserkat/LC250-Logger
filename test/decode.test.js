@@ -46,3 +46,8 @@ test('end-to-end against the simulator', async () => {
   const codes = await elm.readCodes();
   assert.deepEqual(codes, { stored: [], pending: ['P0133'] });
 });
+
+test('power estimate from airflow', () => {
+  const hp = DERIVED.find((d) => d.key === 'hpEst');
+  assert.ok(Math.abs(hp.compute({ maf: 150 }) - 195) < 1e-9);
+});

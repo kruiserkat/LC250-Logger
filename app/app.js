@@ -1,10 +1,10 @@
 import { Elm327 } from './elm327.js';
-import { PIDS, DERIVED } from './pids.js';
+import { PIDS, DERIVED, WOT_THROTTLE_PCT } from './pids.js';
 import { BleTransport, SimTransport } from './transports.js';
 
 const $ = (id) => document.getElementById(id);
 const HISTORY = 120; // samples kept per sparkline
-const BIG = new Set(['boost', 'rpm']);
+const BIG = new Set(['boost', 'rpm', 'hpPeak']);
 // Poll fast-changing values every cycle, slow ones every Nth cycle.
 const SLOW = new Set(['coolant', 'iat', 'ambient', 'ltft', 'volts', 'hvSoc', 'oil', 'baro']);
 const SLOW_EVERY = 10;
@@ -23,8 +23,10 @@ const state = {
 
 // ---------- UI ----------
 
-const ALL = [...DERIVED, ...PIDS];
-const ORDER = ['boost', 'rpm', 'load', 'throttle', 'map', 'iat', 'coolant', 'timing', 'stft', 'ltft', 'maf', 'speed', 'hvSoc', 'volts', 'oil', 'ambient', 'baro'];
+// Highest estimated power seen during a full-throttle pull. Tap the tile to reset.
+const PEAK = { key: 'hpPeak', name: 'Peak est. power (full throttle) · tap to reset', unit: 'hp', min: 0, max: 350 };
+const ALL = [...DERIVED, PEAK, ...PIDS];
+const ORDER = ['boost', 'rpm', 'hpPeak', 'hpEst', 'load', 'throttle', 'map', 'iat', 'coolant', 'timing', 'stft', 'ltft', 'maf', 'speed', 'hvSoc', 'volts', 'oil', 'ambient', 'baro'];
 const defs = ORDER.map((k) => ALL.find((d) => d.key === k)).filter(Boolean);
 
 // ---------- Units ----------
@@ -66,7 +68,7 @@ function buildTiles() {
 
 function fmt(key, v) {
   if (v == null || Number.isNaN(v)) return '–';
-  if (key === 'rpm' || key === 'speed' || (imperial && ['coolant', 'iat', 'ambient', 'oil'].includes(key))) return Math.round(v).toString();
+  if (key === 'rpm' || key === 'speed' || key === 'hpEst' || key === 'hpPeak' || (imperial && ['coolant', 'iat', 'ambient', 'oil'].includes(key))) return Math.round(v).toString();
   if (key === 'volts' || key === 'boost') return v.toFixed(1);
   return Math.abs(v) < 100 ? v.toFixed(1) : Math.round(v).toString();
 }
@@ -196,6 +198,10 @@ async function pollLoop() {
     for (const d of DERIVED) {
       state.values[d.key] = d.needs.every((k) => state.values[k] != null) ? d.compute(state.values) : null;
     }
+    const v = state.values;
+    if (v.hpEst != null && v.throttle != null && v.throttle >= WOT_THROTTLE_PCT) {
+      v.hpPeak = Math.max(v.hpPeak ?? 0, v.hpEst);
+    }
     for (const d of defs) {
       const v = state.values[d.key];
       if (v == null) continue;
@@ -277,6 +283,11 @@ async function readCodes() {
 // ---------- Wire up ----------
 
 buildTiles();
+$('tile-hpPeak').onclick = () => {
+  state.values.hpPeak = null;
+  state.history.hpPeak = [];
+  renderTile(PEAK);
+};
 setUnits(imperial);
 $('btnUnits').onclick = () => setUnits(!imperial);
 $('btnConnect').onclick = connectBle;
