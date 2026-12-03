@@ -37,3 +37,16 @@ Performance figures are vendor claims, not verified.
 - https://toyotaparts.lakelandtoyota.com/oem-parts/toyota-turbocharger-boost-sensor-8942178030
 - https://www.jb4tuned.com/instructions/Toyota_Tacoma_JB4_Guide.pdf (could not be opened from this session)
 - https://www.landcruiserforum.com/threads/ott-tune-now-available-for-the-lc250.6559/page-2
+
+## Published gains for the parts already on this truck (researched 2026-12-03)
+| Part | Published gain | Caveats |
+|---|---|---|
+| Banks Ram-Air intake (#42291) | Banks dyno: 256.0 -> 279.2 whp (+23.2); elsewhere quoted +18.3 hp / +17.7 lb-ft | Non-hybrid 2024 Tacoma 2.4L, vendor test, no LC250 or hybrid data |
+| Banks boost tubes (#26012) | No numbers published; "faster spool, less lag" | Owner reports of better response only |
+| Rear resonator delete | No power data found for the LC250 | Marketed for sound (+8–12 dB) and clearance |
+
+Sources: https://bankspower.com/products/ram-air-intake-system-42291-toyota-tacoma-2-4l ,
+https://official.bankspower.com/insider_news/banks-ram-air-intake-2024-tacoma-4runner/ ,
+https://bankspower.com/products/boost-tube-26012-toyota-tacoma-2-4l ,
+https://www.tacoma4g.com/forum/threads/banks-ram-air-intake-for-the-4th-gen-tacoma-everything-you-need-to-know.20327/ ,
+https://sxthelement.com/products/toyota-4runner-land-cruiser-trail-pipe-2024
