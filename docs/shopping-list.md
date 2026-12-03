@@ -1,5 +1,7 @@
 # Shopping list (2026-12-03)
 
+Spreadsheet version with store links and a running total: docs/shopping-list.xlsx
+
 Prices are approximate. Any of the listed stores works; Digi-Key / Mouser are best for the small
 parts if you'd rather not buy kits.
 
