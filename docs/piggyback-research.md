@@ -50,3 +50,16 @@ https://official.bankspower.com/insider_news/banks-ram-air-intake-2024-tacoma-4r
 https://bankspower.com/products/boost-tube-26012-toyota-tacoma-2-4l ,
 https://www.tacoma4g.com/forum/threads/banks-ram-air-intake-for-the-4th-gen-tacoma-everything-you-need-to-know.20327/ ,
 https://sxthelement.com/products/toyota-4runner-land-cruiser-trail-pipe-2024
+
+## Boost sensor spec search (2026-12-03)
+No published voltage-to-pressure curve found for Toyota 89421-78030 (T24A-FTS boost sensor).
+- Toyota's repair manual (TIS) is the likely source; general Toyota procedure checks 4.5–5.5 V supply (VC–E2).
+- Related Toyota/Denso turbo sensors are listed by aftermarket sellers as 5 V, roughly 0.5–4.5 V
+  linear output over about 10–260 kPa (89421-71020) or 28–400 kPa (89421-20200), but sources conflict and
+  these are different parts.
+- Conclusion: measure it. Either on the truck (key-on = baro, plus logged pulls), or on the bench with a
+  spare sensor and a hand pressure/vacuum pump against a reference gauge.
+
+Sources: https://www.myautopartsfactory.com/es/product/turbo-boost-map-sensor-89421-71020-for-toyota-hilux-prado ,
+https://www.onlinecarparts.co.uk/oenumber/8942120200.html , https://toyotamanuals.gitlab.io/RM0584E/htmlweb/rm0584e/rm/rm617e/m_tc_0004.pdf ,
+https://fuelpartsdb.com/knowledge/boost-pressure-diagnostics/
