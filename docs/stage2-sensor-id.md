@@ -4,6 +4,13 @@ Goal: find which sensor and which wire carries boost pressure, and get its volta
 curve (replaces the placeholder `SENSOR` values in the firmware and simulator).
 
 ## 1. Find the sensors
+Toyota dealer parts listings (Land Cruiser 2.4L fitment, 2026-12-03):
+- **89421-78030 "turbo pressure sensor", RIGHT side, "at intercooler"** = boost sensor (the one we want).
+- **89421-78040, LEFT side, "at intake manifold"** = manifold pressure sensor.
+Sources: https://parts.kendalltoyota.com/oem-parts/toyota-pressure-sensor-8942178030 ,
+https://parts.olathetoyota.com/oem-parts/toyota-turbocharger-boost-sensor-8942178040
+Confirm against the part number printed on the sensor body.
+
 The 2.4 turbo has (at least) two 3-wire pressure sensors. Both are worth identifying:
 - **Boost sensor** (Toyota 89421-78030, "turbocharger boost sensor"): parts listings place it at the
   **intercooler / charge pipe, right side**, i.e. *before* the throttle. Reads about atmospheric at idle.
